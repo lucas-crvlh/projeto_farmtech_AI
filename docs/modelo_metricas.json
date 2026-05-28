@@ -1,0 +1,62 @@
+{
+  "best_model": "Logistic Regression",
+  "ranking": [
+    {
+      "model": "Logistic Regression",
+      "accuracy": 0.9666666666666667,
+      "f1_macro": 0.9666295884315907
+    },
+    {
+      "model": "Decision Tree",
+      "accuracy": 0.9666666666666667,
+      "f1_macro": 0.9666295884315907
+    },
+    {
+      "model": "Random Forest",
+      "accuracy": 0.9666666666666667,
+      "f1_macro": 0.9666295884315907
+    }
+  ],
+  "confusion_matrix": [
+    [
+      15,
+      1
+    ],
+    [
+      0,
+      14
+    ]
+  ],
+  "classification_report": {
+    "OFF": {
+      "precision": 1.0,
+      "recall": 0.9375,
+      "f1-score": 0.967741935483871,
+      "support": 16.0
+    },
+    "ON": {
+      "precision": 0.9333333333333333,
+      "recall": 1.0,
+      "f1-score": 0.9655172413793104,
+      "support": 14.0
+    },
+    "accuracy": 0.9666666666666667,
+    "macro avg": {
+      "precision": 0.9666666666666667,
+      "recall": 0.96875,
+      "f1-score": 0.9666295884315907,
+      "support": 30.0
+    },
+    "weighted avg": {
+      "precision": 0.9688888888888889,
+      "recall": 0.9666666666666667,
+      "f1-score": 0.9667037449017427,
+      "support": 30.0
+    }
+  },
+  "dataset_rows": 119,
+  "target_distribution": {
+    "OFF": 63,
+    "ON": 56
+  }
+}

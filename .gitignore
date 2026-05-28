@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+env/
+.env
+.streamlit/secrets.toml
+.Rhistory
+.DS_Store
+Thumbs.db
