@@ -171,6 +171,18 @@ Depois, acesse o endereço local exibido pelo Streamlit, normalmente:
 http://localhost:8501
 ```
 
+### Demonstração de ingestão de dados no Oracle
+
+Para demonstrar o fluxo de integração entre dados simulados de sensores e banco de dados SQL, o projeto inclui o script `sql/populate_demo.py`.
+
+O script lê `data/dados_sensores.csv` e gera o arquivo `sql/inserts_demo.sql`, contendo inserts Oracle para as tabelas `cultura`, `talhao`, `sensor`, `leitura_sensor` e `irrigacao`.
+
+```bash
+python sql/populate_demo.py
+```
+
+Esse fluxo representa a etapa de ingestão/população dos dados IoT simulados antes do uso dos dados no pipeline de Machine Learning e no dashboard Streamlit.
+
 
 ## 🗃 Histórico de lançamentos
 

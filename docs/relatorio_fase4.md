@@ -110,7 +110,7 @@ O resultado indica alta aderencia ao comportamento original do ESP32, com apenas
 
 ## 5. Dashboard Streamlit
 
-O arquivo `app.py` implementa uma interface interativa com quatro abas:
+O arquivo `app.py` implementa uma interface interativa com cinco abas:
 
 - Painel: indicadores gerais, serie temporal simulada e graficos;
 - Regressao: ranking de modelos, MAE, MSE, RMSE, R2, correlacoes e tendencia de rendimento;

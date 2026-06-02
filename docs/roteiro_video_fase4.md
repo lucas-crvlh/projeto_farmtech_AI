@@ -38,6 +38,18 @@ Mostrar na tela:
 - Documento `docs/modelagem_dados.md`.
 - Mencionar que a Fase 3 ja validou a importacao das 119 leituras no Oracle.
 
+## 3.1 Demonstração da ingestão SQL - 20 a 30 segundos
+
+Fala sugerida:
+
+> Para representar a integração IoT com banco de dados, o projeto possui uma modelagem Oracle e um script de população. O script lê as leituras simuladas dos sensores e gera inserts SQL para cultura, talhão, sensores, leituras e decisões de irrigação. Esse arquivo demonstra como os dados coletados seriam persistidos antes de alimentar os modelos de IA e o dashboard.
+
+Mostrar na tela:
+
+- Executar no terminal: `python sql/populate_demo.py`
+- Abrir rapidamente: `sql/inserts_demo.sql`
+- Mostrar lado a lado com: `sql/modelo_fisico_oracle.sql`
+
 ## 4. Pipeline de Machine Learning - 1 minuto
 
 Fala sugerida:

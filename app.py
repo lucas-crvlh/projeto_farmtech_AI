@@ -3,6 +3,7 @@ from __future__ import annotations
 import altair as alt
 import pandas as pd
 import streamlit as st
+from sklearn.model_selection import train_test_split
 
 from src.model_utils import FEATURES, load_model, load_sensor_data, predict_irrigation
 from src.regression_utils import (
@@ -46,7 +47,7 @@ regression_package = get_regression_model()
 regression_df = get_regression_data()
 
 st.title("FarmTech AI")
-st.caption("Sistema inteligente de apoio a irrigacao para cultivo de tomate")
+st.caption("Sistema inteligente de apoio à irrigação para cultivo de tomate")
 
 total_readings = len(df)
 on_count = int((df["irrigation"] == "ON").sum())
@@ -56,21 +57,21 @@ avg_ph = df["ph"].mean()
 
 col1, col2, col3, col4 = st.columns(4)
 col1.metric("Leituras", f"{total_readings}")
-col2.metric("Irrigacao ON", f"{on_count}")
-col3.metric("Irrigacao OFF", f"{off_count}")
-col4.metric("Umidade media", f"{avg_humidity:.2f}%")
+col2.metric("Irrigação ON", f"{on_count}")
+col3.metric("Irrigação OFF", f"{off_count}")
+col4.metric("Umidade média", f"{avg_humidity:.2f}%")
 
 tab_overview, tab_regression, tab_model, tab_simulator, tab_data = st.tabs(
-    ["Painel", "Regressao", "Classificacao", "Simulador", "Dados"]
+    ["Painel", "Regressão", "Classificação", "Simulador", "Dados"]
 )
 
 with tab_overview:
     left, right = st.columns((1.2, 1))
 
     with left:
-        st.subheader("Serie temporal simulada")
+        st.subheader("Série temporal simulada")
         metric = st.selectbox(
-            "Variavel",
+            "Variável",
             ["humidity", "temperature", "ph"],
             index=0,
         )
@@ -80,7 +81,7 @@ with tab_overview:
             .encode(
                 x=alt.X("timestamp:T", title="Data/hora simulada"),
                 y=alt.Y(f"{metric}:Q", title=metric),
-                color=alt.Color("irrigation:N", title="Irrigacao"),
+                color=alt.Color("irrigation:N", title="Irrigação"),
                 tooltip=["timestamp:T", metric, "irrigation"],
             )
             .properties(height=360)
@@ -88,7 +89,7 @@ with tab_overview:
         st.altair_chart(line_chart, use_container_width=True)
 
     with right:
-        st.subheader("Distribuicao da irrigacao")
+        st.subheader("Distribuição da irrigação")
         pie_source = df["irrigation"].value_counts().reset_index()
         pie_source.columns = ["irrigation", "count"]
         bar_chart = (
@@ -104,14 +105,14 @@ with tab_overview:
         )
         st.altair_chart(bar_chart, use_container_width=True)
 
-    st.subheader("Relacao entre umidade e pH")
+    st.subheader("Relação entre umidade e pH")
     scatter = (
         alt.Chart(df)
         .mark_circle(size=90, opacity=0.75)
         .encode(
             x=alt.X("humidity:Q", title="Umidade (%)"),
             y=alt.Y("ph:Q", title="pH"),
-            color=alt.Color("irrigation:N", title="Irrigacao"),
+            color=alt.Color("irrigation:N", title="Irrigação"),
             tooltip=["humidity", "temperature", "ph", "n", "p", "k", "irrigation"],
         )
         .properties(height=360)
@@ -119,10 +120,10 @@ with tab_overview:
     st.altair_chart(scatter, use_container_width=True)
 
 with tab_model:
-    st.subheader("Modelo de classificacao auxiliar")
+    st.subheader("Modelo de classificação auxiliar")
     st.write(
-        "Este modelo auxiliar aprende a regra ON/OFF da irrigacao das fases anteriores. "
-        "A atividade da Fase 4, porem, e atendida principalmente pela aba Regressao."
+        "Este modelo auxiliar aprende a regra ON/OFF da irrigação das fases anteriores. "
+        "A atividade da Fase 4, porém, é atendida principalmente pela aba Regressão."
     )
 
     ranking = pd.DataFrame(model_package["ranking"])
@@ -133,18 +134,18 @@ with tab_model:
         index=["Real OFF", "Real ON"],
         columns=["Predito OFF", "Predito ON"],
     )
-    st.write("Matriz de confusao do melhor modelo:")
+    st.write("Matriz de confusão do melhor modelo:")
     st.dataframe(cm, use_container_width=True)
 
 with tab_regression:
-    st.subheader("Modelos de regressao supervisionada")
+    st.subheader("Modelos de regressão supervisionada")
     st.write(
-        "Os modelos de regressao estimam variaveis criticas do campo: umidade futura, "
-        "pH futuro, rendimento esperado, volume de irrigacao e necessidade de fertilizacao."
+        "Os modelos de regressão estimam variáveis críticas do campo: umidade futura, "
+        "pH futuro, rendimento esperado, volume de irrigação e necessidade de fertilização."
     )
 
     ranking_reg = pd.DataFrame(regression_package["ranking"])
-    st.write("Comparacao dos modelos:")
+    st.write("Comparação dos modelos:")
     st.dataframe(ranking_reg, use_container_width=True, hide_index=True)
 
     metric_rows = []
@@ -163,7 +164,14 @@ with tab_regression:
     st.write(f"Melhor modelo: {regression_package['name']}")
     st.dataframe(pd.DataFrame(metric_rows), use_container_width=True, hide_index=True)
 
-    st.subheader("Correlacao entre variaveis")
+    st.info(
+        "Nota técnica: o target `ph_next` apresenta R² baixo porque, nos dados simulados, "
+        "a variação do pH não possui padrão temporal forte o suficiente para uma previsão robusta. "
+        "Isso não indica erro de implementação do pipeline; indica uma limitação da base simulada "
+        "e foi mantido de forma transparente no protótipo acadêmico."
+    )
+
+    st.subheader("Correlação entre variáveis")
     corr_cols = FEATURES + REGRESSION_TARGETS
     corr = regression_df[corr_cols].corr().reset_index().melt("index")
     corr.columns = ["variavel_x", "variavel_y", "correlacao"]
@@ -180,19 +188,52 @@ with tab_regression:
     )
     st.altair_chart(heatmap, use_container_width=True)
 
-    st.subheader("Tendencia de rendimento esperado")
+    st.subheader("Tendência de rendimento esperado")
     yield_line = (
         alt.Chart(regression_df)
         .mark_line(point=True)
         .encode(
             x=alt.X("timestamp:T", title="Data/hora simulada"),
             y=alt.Y("yield_expected_t_ha:Q", title="Rendimento esperado (t/ha)"),
-            color=alt.Color("irrigation:N", title="Irrigacao"),
+            color=alt.Color("irrigation:N", title="Irrigação"),
             tooltip=["timestamp:T", "yield_expected_t_ha", "humidity", "ph", "irrigation"],
         )
         .properties(height=360)
     )
     st.altair_chart(yield_line, use_container_width=True)
+
+    st.subheader("Predito vs Real — Umidade futura")
+    _X = regression_df[regression_package["features"]]
+    _y = regression_df[regression_package["targets"]]
+    _X_train, _X_test, _y_train, _y_test = train_test_split(
+        _X, _y, test_size=0.25, random_state=42
+    )
+    _y_pred = regression_package["model"].predict(_X_test)
+    _target_idx = list(regression_package["targets"]).index("humidity_next")
+    _scatter_df = pd.DataFrame(
+        {
+            "real": _y_test.iloc[:, _target_idx].values,
+            "predito": _y_pred[:, _target_idx],
+        }
+    )
+    _pts = (
+        alt.Chart(_scatter_df)
+        .mark_circle(size=80, opacity=0.7)
+        .encode(
+            x=alt.X("real:Q", title="Valor real (%)"),
+            y=alt.Y("predito:Q", title="Valor predito (%)"),
+            tooltip=[alt.Tooltip("real:Q", format=".1f"), alt.Tooltip("predito:Q", format=".1f")],
+        )
+    )
+    _min_val = float(_scatter_df[["real", "predito"]].min().min())
+    _max_val = float(_scatter_df[["real", "predito"]].max().max())
+    _diag_df = pd.DataFrame({"x": [_min_val, _max_val], "y": [_min_val, _max_val]})
+    _diag = (
+        alt.Chart(_diag_df)
+        .mark_line(color="red", strokeDash=[4, 4])
+        .encode(x="x:Q", y="y:Q")
+    )
+    st.altair_chart((_pts + _diag).properties(height=360), use_container_width=True)
 
 with tab_simulator:
     st.subheader("Simular nova leitura e prever manejo")
@@ -202,9 +243,9 @@ with tab_simulator:
     ph = c3.slider("pH do solo", 0.0, 14.0, 6.5, 0.1)
 
     c4, c5, c6 = st.columns(3)
-    n = c4.toggle("Nitrogenio adequado", value=True)
-    p = c5.toggle("Fosforo adequado", value=True)
-    k = c6.toggle("Potassio adequado", value=True)
+    n = c4.toggle("Nitrogênio adequado", value=True)
+    p = c5.toggle("Fósforo adequado", value=True)
+    k = c6.toggle("Potássio adequado", value=True)
 
     values = {
         "humidity": humidity,
@@ -225,28 +266,34 @@ with tab_simulator:
     probability = result["probability_on"]
     status = result["prediction"]
 
-    st.write("Previsoes de regressao:")
+    st.write("Previsões de regressão:")
     pr1, pr2, pr3, pr4, pr5 = st.columns(5)
     pr1.metric("Umidade futura", f"{reg_predictions['humidity_next']:.1f}%")
     pr2.metric("pH futuro", f"{reg_predictions['ph_next']:.2f}")
     pr3.metric("Rendimento", f"{reg_predictions['yield_expected_t_ha']:.1f} t/ha")
-    pr4.metric("Irrigacao", f"{reg_predictions['irrigation_volume_l_ha']:.0f} L/ha")
-    pr5.metric("Fertilizacao", f"{reg_predictions['fertilizer_need_kg_ha']:.0f} kg/ha")
+    pr4.metric("Irrigação", f"{reg_predictions['irrigation_volume_l_ha']:.0f} L/ha")
+    pr5.metric("Fertilização", f"{reg_predictions['fertilizer_need_kg_ha']:.0f} kg/ha")
 
-    st.write("Acoes recomendadas:")
+    st.caption(
+        "Rendimento esperado, volume de irrigação e necessidade de fertilização são estimativas "
+        "baseadas em fórmulas agronômicas simplificadas para fins acadêmicos. Em uma aplicação real, "
+        "esses targets seriam calibrados com histórico de produtividade, manejo e medições de campo."
+    )
+
+    st.write("Ações recomendadas:")
     for action in recommend_actions(reg_predictions, values):
         st.write(f"- {action}")
 
     st.divider()
-    st.write("Classificacao auxiliar ON/OFF:")
+    st.write("Classificação auxiliar ON/OFF:")
     if status == "ON":
-        st.success(f"Recomendacao: ligar irrigacao ({probability:.1%} de chance de ON)")
+        st.success(f"Recomendação: ligar irrigação ({probability:.1%} de chance de ON)")
     else:
-        st.info(f"Recomendacao: manter irrigacao desligada ({probability:.1%} de chance de ON)")
+        st.info(f"Recomendação: manter irrigação desligada ({probability:.1%} de chance de ON)")
 
-    st.write("Explicacao:")
+    st.write("Explicação:")
     st.write(", ".join(result["reasons"]).capitalize() + ".")
-    st.caption(f"Validacao pela regra original do ESP32: {result['rule_prediction']}")
+    st.caption(f"Validação pela regra original do ESP32: {result['rule_prediction']}")
 
 with tab_data:
     st.subheader("Base de leituras")
