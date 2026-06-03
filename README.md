@@ -1,207 +1,292 @@
-# FIAP - Faculdade de Informática e Administração Paulista
+# FarmTech AI — Assistente Agrícola com Machine Learning e IoT
 
-<p align="center">
-  <a href="https://www.fiap.com.br/">
-    <img src="assets/logo-fiap.png" alt="FIAP - Faculdade de Informática e Administração Paulista" border="0" width="40%" height="40%">
-  </a>
-</p>
+> Projeto acadêmico aplicado desenvolvido na FIAP. Sistema de regressão supervisionada para previsão de variáveis agrícolas, com dashboard Streamlit, integração IoT via ESP32 e banco Oracle. Aplicado ao cultivo de tomate.
 
-<br>
+[![Python](https://img.shields.io/badge/Python-3.10%2B-blue)]()
+[![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-ML-orange)]()
+[![Streamlit](https://img.shields.io/badge/Streamlit-Dashboard-red)]()
+[![Oracle](https://img.shields.io/badge/Oracle-Database-red)]()
+[![Status](https://img.shields.io/badge/Status-Concluído-success)]()
 
-# FarmTech AI - Fase 4
+---
 
-![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
-![Scikit--Learn](https://img.shields.io/badge/Scikit--Learn-ML-orange)
-![Streamlit](https://img.shields.io/badge/Streamlit-Dashboard-red)
-![Oracle](https://img.shields.io/badge/Oracle-Database-red)
-![Status](https://img.shields.io/badge/Status-Concluído-success)
+## Índice
 
-## Grupo 8 - FarmTech Solutions
+1. [Sobre o Projeto](#1-sobre-o-projeto)
+2. [Problema de Negócio](#2-problema-de-negócio)
+3. [Solução Implementada](#3-solução-implementada)
+4. [Arquitetura](#4-arquitetura)
+5. [Estrutura de Pastas](#5-estrutura-de-pastas)
+6. [Stack](#6-stack)
+7. [Modelos de Machine Learning](#7-modelos-de-machine-learning)
+8. [Como Executar](#8-como-executar)
+9. [Dashboard](#9-dashboard)
+10. [Status Atual e Limitações](#10-status-atual-e-limitações)
+11. [Próximos Passos](#11-próximos-passos)
+12. [Equipe](#12-equipe)
+13. [Contexto Acadêmico](#13-contexto-acadêmico)
 
-## 👨‍🎓 Integrantes
+---
 
-- <a href="https://www.linkedin.com/">Abner Henrique Dias Rosa Sanches</a> — RM 572253
-- <a href="https://www.linkedin.com/">Brenoezo Leardini</a> — RM 572533
-- <a href="https://www.linkedin.com/">Elton Dias</a> — RM 572530
-- <a href="https://www.linkedin.com/">Larissa da Silva Marcelino</a> — RM 571790
-- <a href="https://www.linkedin.com/">Lucas Carvalho Cordeiro</a> — RM 570388
+## 1. Sobre o Projeto
 
-## 👩‍🏫 Professores
+O FarmTech AI é um protótipo de assistente agrícola inteligente para apoio à decisão de irrigação e manejo no cultivo de tomate. O sistema coleta dados de sensores IoT simulados (umidade do solo, temperatura, pH e nutrientes NPK), treina modelos de regressão supervisionada com Scikit-Learn e apresenta previsões e recomendações em um dashboard Streamlit interativo.
 
-### Tutora
+O projeto integra quatro camadas: hardware embarcado (ESP32/Wokwi), banco de dados relacional (Oracle), pipeline de Machine Learning (Python) e interface analítica (Streamlit).
 
-- Nicolly Candida Rodrigues de Souza
+---
 
-### Coordenador
+## 2. Problema de Negócio
 
-- André Godoi
+O uso ineficiente de água na irrigação agrícola é um dos principais desafios da produção de tomate. Irrigar em excesso desperdiça recursos e prejudica a cultura; irrigar de menos compromete a produtividade.
 
-## 📜 Descrição
+O problema central é a falta de previsibilidade: sem um modelo preditivo, o gestor agrícola toma decisões reativas, baseadas apenas na leitura atual dos sensores, sem antecipar o comportamento do campo nas próximas horas.
 
-O projeto FarmTech AI - Fase 4 consolida a evolução da solução FarmTech Solutions para um protótipo de Assistente Agrícola Inteligente. A proposta integra dados agrícolas coletados por sensores IoT reais ou simulados no Wokwi, persistência em banco de dados, modelos de aprendizado de máquina supervisionado e uma interface analítica em Streamlit para apoiar gestores agrícolas na tomada de decisão.
+**Perguntas que o sistema responde:**
 
-Nesta fase, os dados de sensores como umidade do solo, temperatura, pH e indicadores de nutrientes NPK são transformados em conhecimento por meio de modelos de regressão implementados com Scikit-Learn. O sistema prevê variáveis críticas do campo, como umidade futura, pH futuro, volume estimado de irrigação, necessidade de fertilização e rendimento esperado da cultura. Com base nessas previsões, o dashboard apresenta recomendações de manejo agrícola, permitindo avaliar ações futuras de irrigação e fertilização de forma objetiva.
+- Qual será a umidade do solo na próxima leitura?
+- Qual o volume de irrigação recomendado para as próximas horas?
+- Qual o rendimento esperado da cultura neste ciclo?
+- É necessário fertilização adicional?
 
-A aplicação também mantém uma classificação auxiliar para indicação de irrigação `ON/OFF`, baseada na regra agronômica trabalhada nas fases anteriores. Assim, o projeto conecta a lógica embarcada do ESP32, a modelagem relacional em SQL e o pipeline de ciência de dados em Python, formando uma base inicial para a chamada Agricultura Cognitiva, em que sensores e algoritmos trabalham juntos para tornar a produção mais eficiente, sustentável e produtiva.
+---
 
-## 🎯 Objetivo
+## 3. Solução Implementada
 
-Construir um protótipo funcional que:
+| Módulo | Descrição | Arquivo |
+|--------|-----------|---------|
+| Coleta de dados | Leituras simuladas de sensores IoT | `data/dados_sensores.csv` |
+| Banco de dados | Modelagem relacional Oracle com ingestão de dados | `sql/modelo_fisico_oracle.sql` |
+| Ingestão | Script de população do banco a partir do CSV | `sql/populate_demo.py` |
+| Classificação | Modelo auxiliar de irrigação ON/OFF | `src/train_model.py` |
+| Regressão | Modelos preditivos para 5 variáveis agrícolas | `src/train_regression_models.py` |
+| Dashboard | Interface Streamlit com previsões e recomendações | `app.py` |
+| IoT | Sketches ESP32 com lógica embarcada de irrigação | `esp32/` |
 
-- modele um banco de dados simples para armazenar leituras agrícolas de sensores;
-- treine modelos de regressão supervisionada para prever parâmetros do campo;
-- avalie os modelos com MAE, MSE, RMSE e R²;
-- sugira ações futuras de irrigação e manejo agrícola;
-- apresente previsões, métricas e gráficos em um dashboard Streamlit;
-- documente a solução considerando IA, dados, segurança, LGPD e uso responsável.
+---
 
-## 📁 Estrutura de pastas
+## 4. Arquitetura
 
-Dentre os arquivos e pastas presentes na raiz do projeto, definem-se:
+```
+ESP32 / Wokwi (sensores simulados)
+        ↓
+dados_sensores.csv
+        ↓
+populate_demo.py → Oracle (tabelas: cultura, talhao, sensor, leitura_sensor, irrigacao)
+        ↓
+Pipeline ML (Scikit-Learn)
+  ├── Classificação: irrigação ON/OFF
+  └── Regressão: 5 variáveis agrícolas
+        ↓
+models/irrigation_model.pkl
+models/regression_models.pkl
+        ↓
+Dashboard Streamlit (app.py)
+  ├── Visualização dos dados de sensores
+  ├── Métricas dos modelos
+  ├── Simulação de novas leituras
+  └── Recomendações de irrigação e manejo
+```
 
-- <b>assets</b>: imagens e elementos visuais utilizados na documentação do repositório.
+---
 
-- <b>data</b>: base de dados utilizada no projeto, incluindo leituras simuladas de sensores agrícolas.
+## 5. Estrutura de Pastas
 
-- <b>docs</b>: documentos de apoio da Fase 4, como relatório consolidado, modelagem de dados, segurança, ética, séries temporais e checklist de entrega.
+```
+projeto_farmtech_AI/
+│
+├── app.py                          # Dashboard principal Streamlit
+├── requirements.txt
+│
+├── assets/
+│   └── logo-fiap.png
+│
+├── data/
+│   └── dados_sensores.csv          # 119 leituras simuladas de sensores
+│
+├── docs/
+│   ├── relatorio_fase4.md          # Relatório técnico consolidado
+│   ├── modelagem_dados.md          # Modelagem do banco Oracle
+│   ├── modelo_metricas.json        # Métricas do modelo de classificação
+│   ├── regressao_metricas.json     # Métricas dos modelos de regressão
+│   ├── metricas_modelos.csv
+│   ├── metricas_regressao.csv
+│   ├── series_temporais.md
+│   ├── seguranca_lgpd.md
+│   ├── manual_etico_iag.md
+│   └── checklist_entrega.md
+│
+├── esp32/
+│   ├── sketch_fase4_base.ino       # Sketch base da lógica embarcada
+│   └── sketch_fase4_recomendado.ino
+│
+├── models/
+│   ├── irrigation_model.pkl        # Modelo de classificação serializado
+│   └── regression_models.pkl      # Modelos de regressão serializados
+│
+├── sql/
+│   ├── modelo_fisico_oracle.sql    # DDL do banco Oracle
+│   ├── inserts_demo.sql            # Inserts gerados para demo
+│   └── populate_demo.py            # Script de ingestão CSV → Oracle
+│
+└── src/
+    ├── model_utils.py              # Funções auxiliares do modelo de classificação
+    ├── regression_utils.py         # Funções auxiliares dos modelos de regressão
+    ├── train_model.py              # Treino do modelo de irrigação ON/OFF
+    └── train_regression_models.py  # Treino dos modelos de regressão
+```
 
-- <b>esp32</b>: sketches de referência para a lógica embarcada e representação do conhecimento no ESP32/Wokwi.
+---
 
-- <b>models</b>: modelos treinados e serializados, incluindo o modelo auxiliar de irrigação e os modelos de regressão.
+## 6. Stack
 
-- <b>sql</b>: scripts SQL com a modelagem física do banco de dados.
+| Categoria | Tecnologia |
+|-----------|-----------|
+| Linguagem | Python 3.10+ |
+| Machine Learning | Scikit-Learn |
+| Dashboard | Streamlit |
+| Visualização | Matplotlib, Altair |
+| Dados | Pandas, NumPy |
+| Banco de dados | Oracle (modelagem + DDL) |
+| IoT | ESP32 + Wokwi (simulado) |
+| Serialização | Pickle |
 
-- <b>src</b>: código-fonte do pipeline de machine learning, treinamento, avaliação e funções auxiliares.
+---
 
-- <b>app.py</b>: aplicação principal do dashboard em Streamlit.
+## 7. Modelos de Machine Learning
 
-- <b>requirements.txt</b>: dependências necessárias para executar o projeto.
+### Classificação — Irrigação ON/OFF
 
-- <b>README.md</b>: guia geral do projeto.
+Modelo auxiliar para classificar se a irrigação deve ser ativada com base nas leituras atuais dos sensores.
 
-## 🧠 Pipeline de Machine Learning
+| Modelo | Acurácia | F1-Macro |
+|--------|---------|---------|
+| Logistic Regression | 96,7% | 0.9666 |
+| Decision Tree | 96,7% | 0.9666 |
+| Random Forest | 96,7% | 0.9666 |
 
-O pipeline de IA foi implementado em Python com Scikit-Learn e contempla:
+**Modelo selecionado:** Logistic Regression (melhor interpretabilidade com mesmo desempenho)
 
-- carregamento e tratamento dos dados agrícolas;
-- engenharia de atributos com sensores e indicadores de manejo;
-- treino de modelos de regressão para múltiplas variáveis alvo;
-- avaliação com MAE, MSE, RMSE e R²;
-- seleção do melhor modelo;
-- geração de previsões para uso no dashboard;
-- recomendação de ações agrícolas com base nos resultados previstos.
+**Dataset:** 119 leituras — 56 ON / 63 OFF
 
-Variáveis previstas:
+### Regressão — Previsão de variáveis agrícolas
 
-| Variável | Descrição |
-| --- | --- |
-| `humidity_next` | Umidade futura estimada do solo |
-| `ph_next` | pH futuro estimado |
-| `yield_expected_t_ha` | Rendimento esperado em toneladas por hectare |
-| `irrigation_volume_l_ha` | Volume estimado de irrigação em litros por hectare |
-| `fertilizer_need_kg_ha` | Necessidade estimada de fertilização em kg por hectare |
+Modelos para prever 5 variáveis críticas do campo nas próximas leituras.
 
-## 📊 Dashboard
+| Variável | MAE | RMSE | R² |
+|---------|-----|------|-----|
+| `humidity_next` | 4,58 | 5,88 | 0.731 |
+| `ph_next` | 0,53 | 0,85 | 0.033 |
+| `yield_expected_t_ha` | 1,07 | 1,62 | 0.870 |
+| `irrigation_volume_l_ha` | 32,00 | 52,76 | 0.989 |
+| `fertilizer_need_kg_ha` | 1,61 | 3,15 | 0.892 |
 
-O dashboard Streamlit permite que o gestor agrícola:
+**Modelo selecionado:** Decision Tree Regressor (R² médio = 0.703)
 
-- visualize a base de sensores utilizada;
-- acompanhe gráficos de correlação;
-- consulte métricas dos modelos;
-- simule novas leituras de campo;
-- gere previsões em tempo real;
-- receba recomendações de irrigação, fertilização e manejo;
-- interprete tendências de produtividade.
+**Observação técnica:** o R² de `ph_next` (0.033) indica que o modelo tem dificuldade em prever pH futuro a partir das variáveis disponíveis. Isso é esperado considerando que pH depende de fatores não capturados pelos sensores simulados (adubação, tipo de solo, interações químicas). As demais variáveis apresentam desempenho satisfatório para um protótipo com dados simulados.
 
-## ✅ Entregáveis da Fase 4
+---
 
-| Item solicitado | Implementação no projeto |
-| --- | --- |
-| Integração de ML com Scikit-Learn e Streamlit | `src/train_regression_models.py`, `src/regression_utils.py`, `app.py` |
-| Modelos de regressão para previsão agrícola | `models/regression_models.pkl` |
-| Métricas MAE, MSE, RMSE e R² | `docs/regressao_metricas.json`, `docs/metricas_regressao.csv` |
-| Sugestões de irrigação e manejo | `app.py`, `src/regression_utils.py` |
-| Dashboard analítico interativo | `app.py` |
-| Banco de dados SQL para sensores IoT | `sql/modelo_fisico_oracle.sql`, `docs/modelagem_dados.md` |
-| Ingestão/população de dados IoT | `docs/modelagem_dados.md`, `data/dados_sensores.csv` |
-| Representação ESP32/Wokwi | `esp32/sketch_fase4_base.ino`, `esp32/sketch_fase4_recomendado.ino` |
-| Relatório consolidado | `docs/relatorio_fase4.md` |
-| Ética, IA generativa e LGPD | `docs/manual_etico_iag.md`, `docs/seguranca_lgpd.md` |
-
-## 🔧 Como executar o código
+## 8. Como Executar
 
 ### Pré-requisitos
 
-- Python 3.10 ou superior
+- Python 3.10+
 - Git
-- Bibliotecas listadas em `requirements.txt`
-- Navegador web para acessar o Streamlit
 
 ### Instalação
 
-Clone o repositório:
-
 ```bash
-git clone https://github.com/IA-Grupo-8A-FIAP/farmtech-ai-fase4.git
-cd farmtech-ai-fase4
-```
-
-Instale as dependências:
-
-```bash
+git clone https://github.com/lucas-crvlh/projeto_farmtech_AI.git
+cd projeto_farmtech_AI
+python -m venv venv
+venv\Scripts\activate        # Windows
+# source venv/bin/activate   # Linux/Mac
 pip install -r requirements.txt
 ```
 
-Treine novamente os modelos, se desejar:
+### Treinar os modelos (opcional — modelos já serializados em `models/`)
 
 ```bash
 python src/train_regression_models.py
 python src/train_model.py
 ```
 
-Execute o dashboard:
+### Executar o dashboard
 
 ```bash
 streamlit run app.py
 ```
 
-Depois, acesse o endereço local exibido pelo Streamlit, normalmente:
+Acesse em: `http://localhost:8501`
 
-```text
-http://localhost:8501
-```
-
-### Demonstração de ingestão de dados no Oracle
-
-Para demonstrar o fluxo de integração entre dados simulados de sensores e banco de dados SQL, o projeto inclui o script `sql/populate_demo.py`.
-
-O script lê `data/dados_sensores.csv` e gera o arquivo `sql/inserts_demo.sql`, contendo inserts Oracle para as tabelas `cultura`, `talhao`, `sensor`, `leitura_sensor` e `irrigacao`.
+### Demonstração de ingestão Oracle
 
 ```bash
 python sql/populate_demo.py
 ```
 
-Esse fluxo representa a etapa de ingestão/população dos dados IoT simulados antes do uso dos dados no pipeline de Machine Learning e no dashboard Streamlit.
+O script lê `data/dados_sensores.csv` e gera `sql/inserts_demo.sql` com os inserts Oracle para as tabelas `cultura`, `talhao`, `sensor`, `leitura_sensor` e `irrigacao`.
 
+---
 
-## 🗃 Histórico de lançamentos
+## 9. Dashboard
 
-* 0.4.0 - 24/05/2026
-    * README reestruturado no modelo FIAP.
-    * Inclusão do logo FIAP e organização da documentação principal.
-* 0.3.0 - 21/05/2026
-    * Inclusão do pipeline de regressão supervisionada.
-    * Integração das previsões com o dashboard Streamlit.
-* 0.2.0 - 21/05/2026
-    * Inclusão da modelagem SQL, documentação de dados, ética, LGPD e séries temporais.
-* 0.1.0 - 21/05/2026
-    * Estrutura inicial do projeto FarmTech AI - Fase 4.
+O dashboard Streamlit permite ao gestor agrícola:
 
-## 📋 Licença
+- visualizar a base de sensores utilizada (119 leituras)
+- acompanhar métricas dos modelos de classificação e regressão
+- simular novas leituras de campo com sliders interativos
+- gerar previsões em tempo real para as 5 variáveis agrícolas
+- receber recomendações automáticas de irrigação, fertilização e manejo
+- interpretar tendências de produtividade por gráficos de correlação
 
-<img style="height:22px!important;margin-left:3px;vertical-align:text-bottom;" src="https://mirrors.creativecommons.org/presskit/icons/cc.svg?ref=chooser-v1"><img style="height:22px!important;margin-left:3px;vertical-align:text-bottom;" src="https://mirrors.creativecommons.org/presskit/icons/by.svg?ref=chooser-v1">
+---
 
-<p xmlns:cc="http://creativecommons.org/ns#" xmlns:dct="http://purl.org/dc/terms/">
-  <a property="dct:title" rel="cc:attributionURL" href="https://github.com/IA-Grupo-8A-FIAP/farmtech-ai-fase4">FarmTech AI - Fase 4</a> por Grupo 8A - FarmTech Solutions está licenciado sobre
-  <a href="http://creativecommons.org/licenses/by/4.0/?ref=chooser-v1" target="_blank" rel="license noopener noreferrer" style="display:inline-block;">Attribution 4.0 International</a>.
-</p>
+## 10. Status Atual e Limitações
+
+O FarmTech AI está em estágio de **protótipo funcional acadêmico**.
+
+**Dados simulados:** os 119 registros foram gerados via simulação Wokwi/ESP32, não coletados em campo real. Os padrões aprendidos pelos modelos refletem a lógica embarcada de simulação, não comportamento real de solo agrícola.
+
+**R² de pH baixo (0.033):** a variável `ph_next` apresenta desempenho preditivo muito limitado com as features disponíveis. pH é influenciado por fatores não capturados pelos sensores simulados. Esse resultado é honesto e esperado para um dataset de 119 registros simulados.
+
+**Banco Oracle sem conexão ativa:** a integração Oracle é demonstrada via scripts SQL e CSV — não há conexão ativa ao banco no dashboard Streamlit. O fluxo de ingestão é ilustrativo.
+
+**Escala do dataset:** 119 registros é suficiente para demonstração acadêmica, mas insuficiente para validar os modelos em cenários reais. Em produção, o dataset precisaria de pelo menos 1.000+ registros coletados em campo.
+
+Os resultados devem ser interpretados como **prova de conceito** da arquitetura e do pipeline, não como sistema pronto para uso operacional.
+
+---
+
+## 11. Próximos Passos
+
+- Coletar dados reais de sensores em campo ou parceria com produtor
+- Melhorar previsão de pH com features adicionais (tipo de solo, histórico de adubação)
+- Conectar dashboard ao banco Oracle em tempo real via SQLAlchemy
+- Adicionar séries temporais para análise de tendências de longo prazo
+- Implementar alertas automáticos quando variáveis saírem de faixas seguras
+- Expandir para outras culturas além de tomate
+
+---
+
+## 12. Equipe
+
+| Nome | RM | LinkedIn |
+|------|----|---------|
+| Lucas Carvalho Cordeiro | 570388 | [linkedin.com/in/lucas-crvlh00](https://www.linkedin.com/in/lucas-crvlh00/) |
+| Abner Henrique Dias Rosa Sanches | 572253 | — |
+| Breno Leardini | 572533 | — |
+| Elton Dias | 572530 | — |
+| Larissa da Silva Marcelino | 571790 | — |
+
+---
+
+## 13. Contexto Acadêmico
+
+Projeto acadêmico aplicado desenvolvido em grupo na **FIAP** como parte da disciplina de Inteligência Artificial — Fase 4.
+
+O objetivo da fase é construir um protótipo funcional integrando IoT, banco de dados relacional, Machine Learning supervisionado e interface analítica aplicada a um problema real do agronegócio.
+
+**Tutora:** Nicolly Candida Rodrigues de Souza  
+**Coordenador:** André Godoi
